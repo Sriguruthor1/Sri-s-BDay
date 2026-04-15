@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IAS Word Puzzle 🔤</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px; left: 20px;
+            background: white;
+            color: #6c5ce7;
+            padding: 12px 25px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .back-btn:hover { transform: scale(1.1); }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; text-align: center; }
+
+        .header { color: white; padding: 25px; }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #f9ca24, #f0932b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: brightness(1); }
+            to { filter: brightness(1.4); }
+        }
+
+        .game-area {
+            background: rgba(255,255,255,0.97);
+            border-radius: 25px;
+            padding: 40px;
+            margin: 20px auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            border: 2px solid rgba(249,202,36,0.2);
+            max-width: 700px;
+        }
+
+        .score {
+            display: flex;
+            justify-content: space-around;
+            margin: 0 0 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #6c5ce7;
+        }
+
+        .hint {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 18px 25px;
+            border-radius: 15px;
+            margin: 15px 0;
+            font-size: 1.2em;
+            color: #2d3436;
+            border-left: 5px solid #6c5ce7;
+            text-align: left;
+        }
+
+        .word-display {
+            font-size: 2.8em;
+            font-weight: bold;
+            color: #6c5ce7;
+            margin: 25px 0;
+            letter-spacing: 12px;
+            font-family: monospace;
+        }
+
+        .wrong-display {
+            font-size: 1em;
+            color: #d63031;
+            margin: 10px 0;
+            min-height: 25px;
+            font-weight: bold;
+        }
+
+        .letters-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .letter-btn {
+            width: 52px; height: 52px;
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(108,92,231,0.3);
+        }
+
+        .letter-btn:hover:not(.used) { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(108,92,231,0.5); }
+        .letter-btn.used { background: #dee2e6; color: #adb5bd; cursor: not-allowed; transform: none; box-shadow: none; }
+        .letter-btn.correct-guess { background: linear-gradient(135deg, #00b894, #00cec9); }
+        .letter-btn.wrong-guess { background: linear-gradient(135deg, #d63031, #e17055); }
+
+        .message {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            font-size: 1.4em;
+            margin-top: 25px;
+            box-shadow: 0 10px 30px rgba(108,92,231,0.4);
+            line-height: 1.8;
+        }
+
+        .hidden { display: none; }
+
+        .hangman-display {
+            font-size: 1.5em;
+            margin: 10px 0;
+            color: #d63031;
+            letter-spacing: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .container    { padding: 12px; }
+            .header       { padding: 60px 12px 10px; }
+            .header h1    { font-size: 2em; }
+            .back-btn     { padding: 10px 18px; font-size: 0.9em; top: 12px; left: 12px; }
+            .game-area    { padding: 25px 15px; }
+            .word-display { font-size: 2em; letter-spacing: 8px; }
+            .hint         { font-size: 1.05em; padding: 14px 16px; }
+            .letter-btn   { width: 44px; height: 44px; font-size: 1.1em; border-radius: 10px; }
+            .letters-container { gap: 7px; }
+            .message      { font-size: 1.1em; padding: 20px; }
+            .score        { font-size: 1.05em; }
+            .hangman-display { font-size: 1.3em; letter-spacing: 3px; }
+        }
+
+        @media (max-width: 480px) {
+            .header h1    { font-size: 1.6em; }
+            .word-display { font-size: 1.5em; letter-spacing: 5px; }
+            .letter-btn   { width: 38px; height: 38px; font-size: 1em; border-radius: 8px; }
+            .letters-container { gap: 5px; }
+            .hint         { font-size: 0.95em; padding: 12px; }
+            .message      { font-size: 0.95em; padding: 16px; }
+            .score        { font-size: 0.95em; flex-wrap: wrap; gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-btn">← Back Home</a>
+
+    <div class="container">
+        <div class="header animate__animated animate__bounceInDown">
+            <h1>🔤 IAS Word Puzzle 🏛️</h1>
+            <p style="color: #dfe6e9; font-size: 1.1em;">Guess the UPSC & IAS related words!</p>
+        </div>
+
+        <div class="game-area animate__animated animate__zoomIn">
+            <div class="score">
+                <div>Word: <span id="currentWord">1</span>/5</div>
+                <div>Wrong: <span id="wrongCount">0</span>/6</div>
+            </div>
+
+            <div class="hangman-display" id="hangmanDisplay">❤️❤️❤️❤️❤️❤️</div>
+            <div class="hint" id="hint"></div>
+            <div class="word-display" id="wordDisplay"></div>
+            <div class="wrong-display" id="wrongLetters"></div>
+            <div class="letters-container" id="lettersContainer"></div>
+            <div id="message" class="message hidden"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        const words = [
+            { word: 'UPSC', hint: '🏛️ The body that conducts the Civil Services Examination in India' },
+            { word: 'COLLECTOR', hint: '📋 The head of district administration — a key IAS role' },
+            { word: 'CONSTITUTION', hint: '📜 The supreme law of India, adopted on 26th November 1949' },
+            { word: 'GOVERNANCE', hint: '⚖️ The process of governing — the core duty of an IAS officer' },
+            { word: 'SRINATHI', hint: '🌟 The future IAS Officer we are celebrating today! Happy Birthday! 💖' }
+        ];
+
+        const hearts = ['❤️', '❤️', '❤️', '❤️', '❤️', '❤️'];
+        let currentWordIndex = 0, currentWord = '', guessedWord = [], wrongGuesses = 0, usedLetters = [], wrongLettersList = [];
+
+        function initGame() {
+            const word = words[currentWordIndex];
+            currentWord = word.word;
+            guessedWord = Array(currentWord.length).fill('_');
+            wrongGuesses = 0;
+            usedLetters = [];
+            wrongLettersList = [];
+
+            document.getElementById('hint').innerHTML = `💡 Hint: ${word.hint}`;
+            document.getElementById('currentWord').textContent = currentWordIndex + 1;
+            document.getElementById('wrongCount').textContent = wrongGuesses;
+            document.getElementById('wrongLetters').textContent = '';
+            document.getElementById('hangmanDisplay').textContent = hearts.join('');
+            document.getElementById('message').classList.add('hidden');
+
+            updateWordDisplay();
+            createLetterButtons();
+        }
+
+        function updateWordDisplay() {
+            document.getElementById('wordDisplay').textContent = guessedWord.join('  ');
+        }
+
+        function createLetterButtons() {
+            const container = document.getElementById('lettersContainer');
+            container.innerHTML = '';
+            for (let letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
+                const btn = document.createElement('button');
+                btn.className = 'letter-btn animate__animated animate__fadeIn';
+                btn.textContent = letter;
+                btn.id = 'btn-' + letter;
+                btn.onclick = () => guessLetter(letter, btn);
+                container.appendChild(btn);
+            }
+        }
+
+        function guessLetter(letter, btn) {
+            if (usedLetters.includes(letter)) return;
+            usedLetters.push(letter);
+            btn.classList.add('used');
+
+            if (currentWord.includes(letter)) {
+                btn.classList.add('correct-guess');
+                for (let i = 0; i < currentWord.length; i++) {
+                    if (currentWord[i] === letter) guessedWord[i] = letter;
+                }
+                updateWordDisplay();
+                confetti({ particleCount: 40, spread: 60, origin: { y: 0.6 }, colors: ['#f9ca24', '#6c5ce7', '#00b894'] });
+                if (!guessedWord.includes('_')) {
+                    setTimeout(nextWord, 900);
+                }
+            } else {
+                btn.classList.add('wrong-guess');
+                wrongGuesses++;
+                wrongLettersList.push(letter);
+                document.getElementById('wrongCount').textContent = wrongGuesses;
+                document.getElementById('wrongLetters').textContent = 'Wrong: ' + wrongLettersList.join(', ');
+                const remaining = hearts.slice(0, 6 - wrongGuesses).join('') + '🖤'.repeat(wrongGuesses);
+                document.getElementById('hangmanDisplay').textContent = remaining;
+                if (wrongGuesses >= 6) showGameOver();
+            }
+        }
+
+        function nextWord() {
+            currentWordIndex++;
+            if (currentWordIndex >= words.length) {
+                showWinMessage();
+            } else {
+                initGame();
+            }
+        }
+
+        function showWinMessage() {
+            const msg = document.getElementById('message');
+            msg.innerHTML = `
+                <div class="animate__animated animate__bounceIn">
+                    🎉 Incredible, Srinathi! 🎉<br><br>
+                    You solved all 5 IAS words!<br><br>
+                    🏛️ Your UPSC journey is going to be legendary! 🇮🇳<br><br>
+                    💖 Time for the grand finale... 💖
+                </div>
+            `;
+            msg.classList.remove('hidden');
+            const end = Date.now() + 3500;
+            (function frame() {
+                confetti({ particleCount: 6, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#f9ca24', '#6c5ce7'] });
+                confetti({ particleCount: 6, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#00b894', '#fd79a8'] });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+            setTimeout(() => { window.location.href = 'cake-cutting.html'; }, 3500);
+        }
+
+        function showGameOver() {
+            const msg = document.getElementById('message');
+            msg.innerHTML = `
+                <div class="animate__animated animate__bounceIn">
+                    💪 Don't give up, Srinathi! 💪<br><br>
+                    The word was: <strong>${currentWord}</strong><br><br>
+                    Just like UPSC — every attempt teaches you something! 📚<br><br>
+                    <button onclick="nextWord()" style="background: white; color: #6c5ce7; border: none; padding: 14px 30px; border-radius: 25px; font-size: 1.1em; cursor: pointer; font-weight: bold; margin-top: 10px;">Continue 🎮</button>
+                </div>
+            `;
+            msg.classList.remove('hidden');
+        }
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>
